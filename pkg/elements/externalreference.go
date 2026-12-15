@@ -65,8 +65,8 @@ func (er *ExternalReference) Get(index ref.Val) ref.Val {
 	case string:
 		switch v {
 		case propType:
-			if _, ok := sbom.Edge_Type_name[int32(er.GetType())]; ok {
-				return types.String(sbom.ExternalReference_ExternalReferenceType_name[int32(er.GetType())])
+			if name, ok := sbom.ExternalReference_ExternalReferenceType_name[int32(er.GetType())]; ok {
+				return types.String(name)
 			}
 			return types.String(sbom.ExternalReference_ExternalReferenceType_name[0])
 		case "url":

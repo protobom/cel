@@ -75,3 +75,21 @@ func TestNodePropertiesAndReferences(t *testing.T) {
 	require.Equal(t, "DOWNLOAD", er.Get(types.String("type")).Value())
 	require.Equal(t, "https://dl.example/app.tgz", er.Get(types.String("url")).Value())
 }
+
+// A reference's type reads as its name whatever its number: the name used
+// to be looked up only when the number was also an edge type, so the
+// types past the last edge type (a source artifact among them) read as
+// UNKNOWN.
+func TestExternalReferenceType(t *testing.T) {
+	t.Parallel()
+	for _, typ := range []sbom.ExternalReference_ExternalReferenceType{
+		sbom.ExternalReference_DOWNLOAD,
+		sbom.ExternalReference_SOURCE_ARTIFACT,
+		sbom.ExternalReference_VCS,
+	} {
+		er := &elements.ExternalReference{ExternalReference: &sbom.ExternalReference{Type: typ}}
+		require.Equal(t, typ.String(), er.Get(types.String("type")).Value())
+	}
+	unknown := &elements.ExternalReference{ExternalReference: &sbom.ExternalReference{Type: 9999}}
+	require.Equal(t, "UNKNOWN", unknown.Get(types.String("type")).Value())
+}
