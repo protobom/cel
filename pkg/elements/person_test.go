@@ -36,6 +36,7 @@ func TestPersonGet(t *testing.T) {
 	}{
 		{keyName, "ACME Software Inc"},
 		{"is_org", true},
+		{"is_software_agent", false},
 		{"email", "sbom@acme.example"},
 		{"url", "https://acme.example"},
 		{"phone", "+1 555 0100"},

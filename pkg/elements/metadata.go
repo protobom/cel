@@ -91,6 +91,18 @@ func (md *Metadata) Get(index ref.Val) ref.Val {
 			return types.Timestamp{Time: md.Date.AsTime()}
 		case propComment:
 			return types.String(md.Comment)
+		case "document_types":
+			// The lifecycle stages the document declares (design, source,
+			// build...), each with the name and description it may carry.
+			docTypes := make([]map[string]string, len(md.DocumentTypes))
+			for i, dt := range md.DocumentTypes {
+				docTypes[i] = map[string]string{
+					propType:      dt.GetType().String(),
+					propName:      dt.GetName(),
+					"description": dt.GetDescription(),
+				}
+			}
+			return types.NewDynamicList(types.DefaultTypeAdapter, docTypes)
 		case "source_data":
 			return &SourceData{
 				SourceData: md.SourceData,

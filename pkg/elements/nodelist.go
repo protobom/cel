@@ -151,6 +151,8 @@ func (nl *NodeList) Get(index ref.Val) ref.Val {
 				}
 			}
 			return types.NewRefValList(types.DefaultTypeAdapter, edgeList)
+		case "root_elements":
+			return types.NewDynamicList(types.DefaultTypeAdapter, nl.RootElements)
 		}
 		return types.NewErr("no such key in edge: %v", index)
 	default:
