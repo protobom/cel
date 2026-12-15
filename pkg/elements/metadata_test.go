@@ -4,11 +4,11 @@
 package elements_test
 
 import (
+	"reflect"
 	"testing"
 	"time"
 
 	"cel.dev/cel-go/common/types/ref"
-	"github.com/protobom/protobom/pkg/sbom"
 	"github.com/stretchr/testify/require"
 
 	"github.com/protobom/cel/pkg/runner"
@@ -95,20 +95,18 @@ func TestGetMetadataGet(t *testing.T) {
 			require.NoError(t, err)
 			require.Equal(t, tm.UTC(), v.Value())
 		}},
-		{"authors", "sboms[0].get_metadata().get_authors()", false, func(t *testing.T, v ref.Val) {
+		// Since protobom v0.7.0, the SPDX reader splits the "name (email)"
+		// creator string into the person's name and email fields. The
+		// authors come back as elements whose fields can be read.
+		{"authors", "sboms[0].get_metadata().get_authors().map(a, [a.name, a.email, a.url])", false, func(t *testing.T, v ref.Val) {
 			t.Helper()
+			authors, err := v.ConvertToNative(reflect.TypeFor[[][]string]())
 			require.NoError(t, err)
-			docdata, ok := v.Value().([]*sbom.Person)
-			require.True(t, ok)
-			// Since protobom v0.7.0, the SPDX reader splits the "name (email)"
-			// creator string into the person's name and email fields.
-			expect := []*sbom.Person{{
-				Name:  "Dependabot",
-				Email: "bot@dependa.net",
-			}}
-			require.Len(t, docdata, 1)
-			require.Equal(t, expect[0].Name, docdata[0].Name)
-			require.Equal(t, expect[0].Email, docdata[0].Email)
+			require.Equal(t, [][]string{{"Dependabot", "bot@dependa.net", ""}}, authors)
+		}},
+		{"authors-from-document", "size(sboms[0].get_authors())", false, func(t *testing.T, v ref.Val) {
+			t.Helper()
+			require.Equal(t, int64(1), v.Value())
 		}},
 		// TODO(puerco): More SBOMs, test all fiuelds
 	} {
