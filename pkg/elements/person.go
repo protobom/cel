@@ -72,6 +72,8 @@ func (p *Person) Get(index ref.Val) ref.Val {
 			return types.Bool(p.GetIsOrg())
 		case "email":
 			return types.String(p.GetEmail())
+		case "url":
+			return types.String(p.GetUrl())
 		case "phone":
 			return types.String(p.GetPhone())
 		case "contacts":
