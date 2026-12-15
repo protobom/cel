@@ -3,7 +3,7 @@ module github.com/protobom/cel
 go 1.26.0
 
 require (
-	github.com/protobom/protobom v0.7.0
+	github.com/protobom/protobom v0.7.1-0.20261215064510-f36ceeedf5bd
 	github.com/stretchr/testify v1.12.1
 	sigs.k8s.io/release-utils v0.12.5
 )
