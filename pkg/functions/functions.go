@@ -301,7 +301,18 @@ var RelateNodeListAtID = func(vals ...ref.Val) ref.Val {
 	}
 }
 
-// GetAuthors returns the document authors in a generic struct
+// personList returns people as the list of Person elements expressions
+// read fields from (name, email, url...). Handing the bare protobuf
+// messages back gave a list that could be counted but not looked into.
+func personList(persons []*sbom.Person) ref.Val {
+	l := make([]ref.Val, 0, len(persons))
+	for _, person := range persons {
+		l = append(l, &elements.Person{Person: person})
+	}
+	return types.NewRefValList(types.DefaultTypeAdapter, l)
+}
+
+// GetAuthors returns the document authors as Person elements.
 var GetAuthors = func(lhs ref.Val) ref.Val {
 	var metadata *sbom.Metadata
 	switch v := lhs.Value().(type) {
@@ -315,20 +326,7 @@ var GetAuthors = func(lhs ref.Val) ref.Val {
 		return types.NewErr("method unsupported on type %T", lhs.Value())
 	}
 
-	reg, err := types.NewRegistry()
-	if err != nil {
-		return types.NewErrFromString(err.Error())
-	}
-
-	if metadata == nil {
-		return reg.NativeToValue([]*sbom.Person{})
-	}
-
-	if metadata.GetAuthors() == nil {
-		return reg.NativeToValue([]*sbom.Person{})
-	}
-
-	return reg.NativeToValue(metadata.GetAuthors())
+	return personList(metadata.GetAuthors())
 }
 
 var GetNodeList = func(lhs ref.Val) ref.Val {
@@ -414,16 +412,7 @@ var GetEdges = func(lhs ref.Val) ref.Val {
 var NodeGetSuppliers = func(lhs ref.Val) ref.Val {
 	switch v := lhs.Value().(type) {
 	case *sbom.Node:
-		reg, err := types.NewRegistry()
-		if err != nil {
-			return types.NewErrFromString(err.Error())
-		}
-
-		if v.GetSuppliers() == nil {
-			return reg.NativeToValue([]*sbom.Person{})
-		}
-
-		return reg.NativeToValue(v.GetSuppliers())
+		return personList(v.GetSuppliers())
 	default:
 		return types.NewErr("GetSuppliers only applies to Node")
 	}
@@ -433,16 +422,7 @@ var NodeGetSuppliers = func(lhs ref.Val) ref.Val {
 var NodeGetOriginators = func(lhs ref.Val) ref.Val {
 	switch v := lhs.Value().(type) {
 	case *sbom.Node:
-		reg, err := types.NewRegistry()
-		if err != nil {
-			return types.NewErrFromString(err.Error())
-		}
-
-		if v.GetOriginators() == nil {
-			return reg.NativeToValue([]*sbom.Person{})
-		}
-
-		return reg.NativeToValue(v.GetOriginators())
+		return personList(v.GetOriginators())
 	default:
 		return types.NewErr("GetOriginators only applies to Node")
 	}
