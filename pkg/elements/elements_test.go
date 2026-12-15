@@ -46,3 +46,32 @@ func TestElementFields(t *testing.T) {
 	require.Equal(t, "BUILD", first.Get(types.String("type")).Value())
 	require.Equal(t, "Build SBOM", first.Get(types.String("name")).Value())
 }
+
+// A node's properties and external references are lists of elements an
+// expression reads into and filters: handed back as bare messages they
+// could only be counted.
+func TestNodePropertiesAndReferences(t *testing.T) {
+	t.Parallel()
+	node := &elements.Node{Node: &sbom.Node{
+		Properties: []*sbom.Property{{Name: "bsi:component:filename", Data: "app.tgz"}},
+		ExternalReferences: []*sbom.ExternalReference{{
+			Type:   sbom.ExternalReference_DOWNLOAD,
+			Url:    "https://dl.example/app.tgz",
+			Hashes: map[int32]string{int32(sbom.HashAlgorithm_SHA512): "abc"},
+		}},
+	}}
+
+	props, ok := node.Get(types.String("properties")).(interface{ Get(ref.Val) ref.Val })
+	require.True(t, ok)
+	prop, ok := props.Get(types.Int(0)).(*elements.Property)
+	require.True(t, ok, "a property comes back as a Property element")
+	require.Equal(t, "bsi:component:filename", prop.Get(types.String("name")).Value())
+	require.Equal(t, "app.tgz", prop.Get(types.String("data")).Value())
+
+	refs, ok := node.Get(types.String("external_references")).(interface{ Get(ref.Val) ref.Val })
+	require.True(t, ok)
+	er, ok := refs.Get(types.Int(0)).(*elements.ExternalReference)
+	require.True(t, ok, "a reference comes back as an ExternalReference element")
+	require.Equal(t, "DOWNLOAD", er.Get(types.String("type")).Value())
+	require.Equal(t, "https://dl.example/app.tgz", er.Get(types.String("url")).Value())
+}
