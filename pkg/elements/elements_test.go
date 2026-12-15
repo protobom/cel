@@ -1,0 +1,48 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Copyright 2025 The Protobom Authors
+
+package elements_test
+
+import (
+	"testing"
+
+	"cel.dev/cel-go/common/types"
+	"cel.dev/cel-go/common/types/ref"
+	"github.com/protobom/protobom/pkg/sbom"
+	"github.com/stretchr/testify/require"
+
+	"github.com/protobom/cel/pkg/elements"
+)
+
+// The fields of the other elements an expression could not read: what kind
+// of file a node is and its media type, the root elements of a node list,
+// and the lifecycle stages a document declares.
+func TestElementFields(t *testing.T) {
+	t.Parallel()
+	node := &elements.Node{Node: &sbom.Node{
+		Type: sbom.Node_FILE, FileKind: sbom.Node_FILE_KIND_DIRECTORY, ContentType: "text/plain",
+	}}
+	require.Equal(t, "FILE_KIND_DIRECTORY", node.Get(types.String("file_kind")).Value())
+	require.Equal(t, "text/plain", node.Get(types.String("content_type")).Value())
+
+	nl := &elements.NodeList{NodeList: &sbom.NodeList{RootElements: []string{"root-1", "root-2"}}}
+	roots, ok := nl.Get(types.String("root_elements")).(interface{ Size() ref.Val })
+	require.True(t, ok)
+	require.Equal(t, int64(2), roots.Size().Value())
+
+	build := sbom.DocumentType_BUILD
+	name := "Build SBOM"
+	md := &elements.Metadata{Metadata: &sbom.Metadata{
+		DocumentTypes: []*sbom.DocumentType{{Type: &build, Name: &name}},
+	}}
+	docTypes, ok := md.Get(types.String("document_types")).(interface {
+		Size() ref.Val
+		Get(ref.Val) ref.Val
+	})
+	require.True(t, ok)
+	require.Equal(t, int64(1), docTypes.Size().Value())
+	first, ok := docTypes.Get(types.Int(0)).(interface{ Get(ref.Val) ref.Val })
+	require.True(t, ok)
+	require.Equal(t, "BUILD", first.Get(types.String("type")).Value())
+	require.Equal(t, "Build SBOM", first.Get(types.String("name")).Value())
+}

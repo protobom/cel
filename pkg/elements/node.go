@@ -96,6 +96,10 @@ func (n *Node) Get(index ref.Val) ref.Val {
 			return types.String(n.Version)
 		case "file_name":
 			return types.String(n.FileName)
+		case "file_kind":
+			return types.String(n.FileKind.String())
+		case "content_type":
+			return types.String(n.ContentType)
 		case "url_home":
 			return types.String(n.UrlHome)
 		case "url_download":
