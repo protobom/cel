@@ -148,7 +148,13 @@ func (n *Node) Get(index ref.Val) ref.Val {
 		case "valid_until_date":
 			return types.Timestamp{Time: n.ValidUntilDate.AsTime()}
 		case "external_references":
-			return types.NewDynamicList(types.DefaultTypeAdapter, n.ExternalReferences)
+			// Wrapped, so an expression can read each reference's type,
+			// url and hashes: the bare messages could only be counted.
+			refs := make([]ref.Val, len(n.ExternalReferences))
+			for i, er := range n.ExternalReferences {
+				refs[i] = &ExternalReference{ExternalReference: er}
+			}
+			return types.NewRefValList(types.DefaultTypeAdapter, refs)
 		case "file_types":
 			return types.NewDynamicList(types.DefaultTypeAdapter, n.FileTypes)
 		case "identifiers":
@@ -178,7 +184,13 @@ func (n *Node) Get(index ref.Val) ref.Val {
 			}
 			return types.NewDynamicList(types.DefaultTypeAdapter, ret)
 		case "properties":
-			return types.NewDynamicList(types.DefaultTypeAdapter, n.Properties)
+			// Wrapped for the same reason: a property is read by its name
+			// and data.
+			props := make([]ref.Val, len(n.Properties))
+			for i, prop := range n.Properties {
+				props[i] = &Property{Property: prop}
+			}
+			return types.NewRefValList(types.DefaultTypeAdapter, props)
 		default:
 			return types.NewErr("no such key %v", index)
 		}
